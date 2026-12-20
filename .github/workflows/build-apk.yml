@@ -1,0 +1,68 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Put app files in the www folder
+        run: |
+          mkdir -p www
+          for f in index.html style.css app.js; do
+            if [ -f "$f" ]; then cp "$f" www/; fi
+          done
+          ls -la www
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Create the Android project
+        run: npx cap add android
+
+      - name: Copy the app into Android
+        run: npx cap sync android
+
+      - name: Build the APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Rename the APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk RichMediaPlayer.apk
+
+      - name: Save APK as a downloadable build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RichMediaPlayer-apk
+          path: RichMediaPlayer.apk
+
+      - name: Publish APK on the Releases page
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-apk
+          name: Rich Media Player (latest APK)
+          body: "Download RichMediaPlayer.apk below and install it on your Android phone."
+          files: RichMediaPlayer.apk
+          make_latest: true
