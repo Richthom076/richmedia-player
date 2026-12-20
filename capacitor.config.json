@@ -1,0 +1,12 @@
+{
+  "appId": "com.rich.mediaplayer",
+  "appName": "Rich Media Player",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

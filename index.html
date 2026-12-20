@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1b26">
+<title>Rich Media Player</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <h1>Rich Media Player</h1>
+    <div class="top-actions">
+      <label class="btn primary" for="fileInput">Add files</label>
+      <input id="fileInput" type="file" accept="video/*,audio/*,.mkv,.flac,.opus,.m4a,.aac,.wma,.avi,.mov,.3gp" multiple hidden>
+      <button class="btn" id="btnAddUrl" type="button">Add link</button>
+    </div>
+  </header>
+
+  <main id="layout">
+    <section id="stage" aria-label="Player">
+      <div id="screen">
+        <div id="host"></div>
+        <canvas id="viz" hidden></canvas>
+        <div id="idle">
+          <p class="idle-title">Nothing playing</p>
+          <p class="idle-sub">Add videos or music from your phone, or paste a link.</p>
+        </div>
+        <div id="nowAudio" hidden>
+          <div class="disc" id="disc"></div>
+        </div>
+        <div id="titleBar"><span id="nowTitle"></span></div>
+        <div id="tapSeek" class="tap-seek" hidden></div>
+        <button id="bigPlay" type="button" aria-label="Play or pause" hidden>Play</button>
+      </div>
+
+      <div id="controls">
+        <div class="seek-row">
+          <span id="tCur">0:00</span>
+          <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek">
+          <span id="tDur">0:00</span>
+        </div>
+        <div class="main-row">
+          <button id="btnShuffle" class="ic" type="button" title="Shuffle">Shuffle</button>
+          <button id="btnPrev" class="ic" type="button" title="Previous">Prev</button>
+          <button id="btnBack" class="ic" type="button" title="Back 10 seconds">-10</button>
+          <button id="btnPlay" class="ic play" type="button" title="Play / Pause">Play</button>
+          <button id="btnFwd" class="ic" type="button" title="Forward 10 seconds">+10</button>
+          <button id="btnNext" class="ic" type="button" title="Next">Next</button>
+          <button id="btnRepeat" class="ic" type="button" title="Repeat">Repeat: off</button>
+        </div>
+        <div class="sub-row">
+          <button id="btnVol" class="chip" type="button">Volume</button>
+          <input id="vol" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+          <button id="btnSpeed" class="chip" type="button" title="Playback speed">1x</button>
+          <button id="btnCC" class="chip" type="button" title="Subtitles">Subtitles</button>
+          <button id="btnEQ" class="chip" type="button" title="Equalizer">Equalizer</button>
+          <button id="btnSleep" class="chip" type="button" title="Sleep timer">Sleep: off</button>
+          <button id="btnPiP" class="chip" type="button" title="Picture in picture">Pop out</button>
+          <button id="btnFull" class="chip" type="button" title="Full screen">Full screen</button>
+        </div>
+        <div id="eqPanel" hidden>
+          <label>Bass <input id="eqBass" type="range" min="-12" max="12" step="1" value="0"><output>0 dB</output></label>
+          <label>Mid <input id="eqMid" type="range" min="-12" max="12" step="1" value="0"><output>0 dB</output></label>
+          <label>Treble <input id="eqTreble" type="range" min="-12" max="12" step="1" value="0"><output>0 dB</output></label>
+          <div class="eq-presets">
+            <button type="button" class="chip" data-eq="0,0,0">Flat</button>
+            <button type="button" class="chip" data-eq="8,0,-1">Bass boost</button>
+            <button type="button" class="chip" data-eq="-2,3,5">Vocal</button>
+            <button type="button" class="chip" data-eq="5,-1,5">Bright</button>
+          </div>
+          <p class="note" id="eqNote">The equalizer works on files from your phone.</p>
+        </div>
+      </div>
+    </section>
+
+    <aside id="panel" aria-label="Playlist">
+      <div class="panel-head">
+        <div id="tabs" role="tablist">
+          <button class="tab on" data-f="all" type="button">All</button>
+          <button class="tab" data-f="video" type="button">Video</button>
+          <button class="tab" data-f="audio" type="button">Audio</button>
+        </div>
+        <button id="btnClear" class="chip" type="button">Clear list</button>
+      </div>
+      <input id="search" type="search" placeholder="Search your list" aria-label="Search your list">
+      <ul id="list"></ul>
+      <p id="emptyList" class="note">Your list is empty. Tap Add files to start.</p>
+    </aside>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<input id="subInput" type="file" accept=".srt,.vtt,text/vtt" hidden>
+
+<dialog id="urlDialog">
+  <form method="dialog" id="urlForm">
+    <h2>Add a link</h2>
+    <p class="note">Paste a direct link to a video or audio file, or a stream (.mp4, .webm, .mp3, .m3u8 on supported phones).</p>
+    <input id="urlInput" type="url" placeholder="https://example.com/video.mp4" required>
+    <input id="urlName" type="text" placeholder="Name (optional)">
+    <div class="dlg-actions">
+      <button class="btn" value="cancel" type="submit" formnovalidate>Cancel</button>
+      <button class="btn primary" value="ok" type="submit">Add link</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
